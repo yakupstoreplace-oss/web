@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>YakupStorePlace | YakupStore Car Parking Multiplayer Mağazası</title>
+  <meta name="description" content="YakupStorePlace — YakupStore Car Parking Multiplayer Coin, Para, araç ve 180+ anime çizimli hesap mağazası." />
+  <meta name="google-site-verification" content="4R5PH0IP2MMLA6W0aJZT9BMhb0yRlDKzOyX4eFljoPQ" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #08080a;
+      --surface: #121216;
+      --surface-2: #191920;
+      --gold: #d4af37;
+      --gold-light: #f6dc7a;
+      --gold-dark: #9c7a1f;
+      --green: #00ff88;
+      --green-dark: #00b862;
+      --green-glow: rgba(0, 255, 136, 0.28);
+      --text: #f5f5f5;
+      --muted: #a6a6b3;
+      --border: rgba(212, 175, 55, 0.28);
+      --radius: 18px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      --danger: #e74c3c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; overflow-x: hidden; scroll-behavior: smooth; touch-action: manipulation; }
+
+    body {
+      font-family: "Poppins", sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(212, 175, 55, 0.13), transparent 38%),
+        radial-gradient(circle at top left, rgba(0, 255, 136, 0.08), transparent 34%),
+        radial-gradient(circle at bottom left, rgba(212, 175, 55, 0.08), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .container { width: min(1120px, 92%); margin: 0 auto; }
+
+    /* Splash */
+    .splash {
+      position: fixed; inset: 0; z-index: 99999; background: #050507;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 18px; transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+    .splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-ring-wrap { position: relative; width: 136px; height: 136px; display: flex; align-items: center; justify-content: center; }
+    .splash-ring {
+      position: absolute; inset: 0; border-radius: 50%; border: 3px solid transparent;
+      border-top-color: var(--green); border-right-color: var(--gold-light);
+      box-shadow: 0 0 28px var(--green-glow); animation: spin 1.15s linear infinite;
+    }
+    .splash-ring-inner {
+      position: absolute; inset: 14px; border-radius: 50%; border: 2px solid transparent;
+      border-bottom-color: var(--gold); border-left-color: var(--green); animation: spin-rev 1.5s linear infinite;
+    }
+    .splash-logo { font-size: 2.6rem; filter: drop-shadow(0 0 12px rgba(212, 175, 55, 0.5)); }
+    .splash-title {
+      font-size: 1.9rem; font-weight: 800; letter-spacing: 1px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--green));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .splash-sub { color: var(--muted); font-size: 0.85rem; }
+    .splash-bar { width: min(240px, 72vw); height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; border: 1px solid rgba(0,255,136,0.25); }
+    .splash-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--green)); animation: fill3s 3s linear forwards; }
+    .splash-skip { background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--muted); font-family: inherit; font-size: 0.78rem; padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes spin-rev { to { transform: rotate(-360deg); } }
+    @keyframes fill3s { from { width: 0%; } to { width: 100%; } }
+    @keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.65; } }
+
+    /* Navbar */
+    header { position: sticky; top: 0; z-index: 100; background: rgba(8,8,10,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    .nav { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; gap: 8px; flex-wrap: wrap; }
+    .logo {
+      font-size: 1.18rem; font-weight: 800; letter-spacing: 0.4px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--green));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; white-space: nowrap;
+    }
+    .nav-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .nav-links { display: flex; gap: 14px; font-size: 0.86rem; font-weight: 500; color: var(--muted); }
+    .nav-links a:hover { color: var(--green); }
+
+    .user-chip {
+      display: none; align-items: center; gap: 6px; background: rgba(212,175,55,0.12);
+      border: 1px solid var(--border); padding: 4px 9px; border-radius: 10px; font-size: 0.78rem; color: var(--gold-light);
+    }
+    .user-chip.show { display: inline-flex; }
+    .nav-avatar { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; border: 1px solid var(--green); background: #0d0d11; }
+    .logout-btn { background: transparent; border: none; color: var(--danger); font-family: inherit; font-size: 0.76rem; font-weight: 600; cursor: pointer; }
+
+    .icon-btn, .cart-trigger {
+      background: rgba(212,175,55,0.14); border: 1px solid var(--border); color: var(--gold-light);
+      padding: 7px 11px; border-radius: 10px; font-family: inherit; font-weight: 600; font-size: 0.82rem;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px; min-height: 40px; transition: 0.2s;
+    }
+    .icon-btn:hover, .cart-trigger:hover { background: rgba(0,255,136,0.14); border-color: var(--green); }
+    .cart-badge { background: var(--green); color: #050507; border-radius: 999px; padding: 1px 7px; font-size: 0.72rem; font-weight: 800; }
+
+    /* Hero */
+    .hero { padding: 40px 0 20px; text-align: center; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px;
+      border: 1px solid rgba(0,255,136,0.4); background: rgba(0,255,136,0.09); color: var(--green);
+      font-size: 0.76rem; font-weight: 600; margin-bottom: 14px;
+    }
+    .hero h1 { font-size: clamp(1.8rem, 6vw, 3.1rem); font-weight: 800; line-height: 1.18; margin-bottom: 12px; }
+    .hero h1 span { background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--green)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { max-width: 640px; margin: 0 auto 22px; color: var(--muted); font-size: 0.94rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+    .trust-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 24px 0 10px; }
+    .trust-item { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: center; }
+    .trust-item strong { display: block; color: var(--gold-light); font-size: 0.98rem; }
+    .trust-item span { font-size: 0.78rem; color: var(--muted); }
+
+    .filter-bar { margin: 22px auto 8px; padding: 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 12px; }
+    .search-input { width: 100%; padding: 11px 14px; min-height: 44px; border-radius: 12px; border: 1px solid rgba(0,255,136,0.35); background: #0d0d11; color: var(--text); font-family: inherit; font-size: 16px; outline: none; }
+    .search-input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(0,255,136,0.14); }
+    .filter-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-chip { padding: 8px 14px; min-height: 38px; border-radius: 999px; border: 1px solid var(--border); background: #0d0d11; color: var(--muted); font-family: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .filter-chip.active { background: linear-gradient(135deg, var(--green), var(--green-dark)); color: #050507; border-color: var(--green); box-shadow: 0 0 14px var(--green-glow); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; cursor: pointer;
+      font-family: inherit; font-weight: 600; font-size: 0.9rem; padding: 12px 18px; min-height: 44px; border-radius: 12px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-gold { background: linear-gradient(135deg, var(--gold-light), var(--gold)); color: #0b0b0d; box-shadow: 0 6px 20px rgba(212,175,55,0.28); }
+    .btn-green { background: linear-gradient(135deg, var(--green), var(--green-dark)); color: #050507; box-shadow: 0 6px 18px var(--green-glow); }
+    .btn-danger { background: rgba(231,76,60,0.18); color: #ff9c92; border: 1px solid rgba(231,76,60,0.5); }
+    .btn-outline { background: transparent; color: var(--gold-light); border: 1px solid var(--border); }
+    .btn-outline:hover { background: rgba(212,175,55,0.12); }
+
+    section { padding: 30px 0; }
+    .section-title { text-align: center; margin-bottom: 22px; }
+    .section-title h2 { font-size: clamp(1.38rem, 4vw, 1.95rem); color: var(--gold-light); margin-bottom: 6px; }
+    .section-title p { color: var(--muted); font-size: 0.88rem; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .card {
+      background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 13px; transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .card:hover { border-color: var(--green); transform: translateY(-2px); }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .card-title { font-size: 1.08rem; font-weight: 700; }
+
+    .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 0.7rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(212,175,55,0.14); color: var(--gold-light); border: 1px solid var(--border); white-space: nowrap; }
+    .pill-stock { background: rgba(0,255,136,0.14); color: var(--green); border-color: rgba(0,255,136,0.45); }
+    .pill-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pulseDot 1.4s infinite; }
+    .pill-hot { background: rgba(255,170,0,0.16); color: #ffcc55; border-color: rgba(255,170,0,0.45); }
+    .pill-out { background: rgba(231,76,60,0.16); color: #ff9c92; border-color: rgba(231,76,60,0.45); }
+
+    .card-desc { color: var(--muted); font-size: 0.85rem; }
+    .cred-note { font-size: 0.8rem; color: #ffe28a; background: rgba(212,175,55,0.1); border: 1px solid rgba(212,175,55,0.35); border-radius: 10px; padding: 8px 10px; }
+    .amount-display { text-align: center; padding: 12px; border-radius: 12px; background: rgba(0,0,0,0.35); border: 1px solid rgba(212,175,55,0.2); }
+    .amount-display strong { font-size: 1.32rem; color: var(--gold-light); display: block; }
+    .price-tag { font-size: 0.92rem; color: var(--green); font-weight: 700; margin-top: 2px; display: inline-block; }
+
+    .quick-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .preset-btn { padding: 8px 4px; min-height: 40px; border-radius: 10px; border: 1px solid var(--border); background: #0d0d11; color: var(--gold-light); font-family: inherit; font-size: 0.74rem; font-weight: 600; cursor: pointer; }
+    .preset-btn:hover { background: rgba(0,255,136,0.14); border-color: var(--green); color: var(--green); }
+
+    input[type="range"] { width: 100%; accent-color: var(--green); cursor: pointer; min-height: 32px; }
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"], select, textarea {
+      width: 100%; padding: 11px 13px; min-height: 44px; border-radius: 12px; border: 1px solid var(--border);
+      background: #0d0d11; color: var(--text); font-family: inherit; font-size: 15px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--green); }
+    textarea { min-height: 88px; resize: vertical; }
+
+    .car-card-img { height: 120px; border-radius: 12px; background: linear-gradient(135deg, rgba(0,255,136,0.1), rgba(212,175,55,0.14)), #0e0e12; border: 1px dashed var(--border); display: flex; align-items: center; justify-content: center; color: var(--gold-light); font-weight: 600; font-size: 0.86rem; text-align: center; padding: 10px; }
+    .account-highlight { border-color: var(--green); background: linear-gradient(180deg, rgba(0,255,136,0.1), rgba(212,175,55,0.08), var(--surface)); }
+    .account-price { font-size: 1.75rem; font-weight: 800; color: var(--green); text-align: center; padding: 10px; border-radius: 12px; background: rgba(0,0,0,0.35); border: 1px solid rgba(0,255,136,0.3); }
+
+    .no-results { display: none; text-align: center; color: var(--muted); padding: 28px 16px; border: 1px dashed var(--border); border-radius: 16px; margin-top: 12px; }
+
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #0d0d11; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+    .toggle-row span { font-size: 0.88rem; color: var(--text); font-weight: 500; }
+    .switch { position: relative; width: 48px; height: 26px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background: #2a2a33; border-radius: 999px; cursor: pointer; transition: 0.25s; }
+    .slider::before { content: ""; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px; border-radius: 50%; background: #fff; transition: 0.25s; }
+    .switch input:checked + .slider { background: var(--green); box-shadow: 0 0 12px var(--green-glow); }
+    .switch input:checked + .slider::before { transform: translateX(22px); background: #050507; }
+
+    .faq-list { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .faq-question { width: 100%; background: transparent; border: none; color: var(--text); font-family: inherit; font-size: 0.9rem; font-weight: 600; padding: 15px 18px; text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .faq-question:hover { color: var(--green); }
+    .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.25s ease; padding: 0 18px; color: var(--muted); font-size: 0.85rem; }
+    .faq-item.open .faq-answer { max-height: 220px; padding: 0 18px 16px; }
+
+    .contact-card { max-width: 440px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 24px; text-align: center; box-shadow: var(--shadow); }
+    .contact-card h3 { color: var(--gold-light); font-size: 1.2rem; margin-bottom: 6px; }
+    .contact-card p { color: var(--muted); font-size: 0.92rem; margin-bottom: 16px; }
+
+    footer { margin-top: 30px; padding: 22px 0; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 0.82rem; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+    .admin-link-btn { background: transparent; border: 1px solid var(--border); color: var(--gold-light); font-family: inherit; font-size: 0.76rem; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+    .admin-link-btn:hover { border-color: var(--green); color: var(--green); }
+
+    /* Cart Drawer */
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 200; opacity: 0; pointer-events: none; transition: 0.25s; }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .cart-drawer { position: fixed; top: 0; right: -100%; width: min(360px, 94vw); height: 100vh; background: var(--surface); border-left: 1px solid var(--border); z-index: 201; display: flex; flex-direction: column; padding: 18px; transition: right 0.28s ease; }
+    .cart-drawer.open { right: 0; }
+    .drawer-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .drawer-items { flex: 1; overflow-y: auto; padding: 12px 0; display: flex; flex-direction: column; gap: 10px; }
+    .cart-item { background: #0d0d11; border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .cart-item-info strong { display: block; font-size: 0.86rem; color: var(--gold-light); }
+    .cart-item-info span { font-size: 0.76rem; color: var(--muted); word-break: break-word; }
+    .remove-btn { background: transparent; border: none; color: var(--danger); cursor: pointer; font-size: 1.15rem; padding: 6px; min-width: 36px; min-height: 36px; }
+    .drawer-footer { border-top: 1px solid var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .cart-total { display: flex; justify-content: space-between; font-weight: 700; font-size: 1.05rem; }
+
+    /* Modals */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(5,5,7,0.94); z-index: 300; display: none; align-items: center; justify-content: center; padding: 14px; }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      width: min(460px, 95vw); max-height: 90vh; overflow-y: auto;
+      background: linear-gradient(180deg, var(--surface-2), var(--surface));
+      border: 1px solid var(--gold); border-radius: 20px; padding: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.75); display: flex; flex-direction: column; gap: 13px;
+    }
+    .modal-wide { width: min(680px, 96vw); }
+    .modal-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .modal-top h2 { color: var(--gold-light); font-size: 1.18rem; }
+    .modal-title { text-align: center; }
+    .modal-title h2 { color: var(--gold-light); font-size: 1.35rem; }
+    .modal-title p { color: var(--muted); font-size: 0.82rem; margin-top: 4px; }
+
+    .auth-tabs, .settings-tabs, .admin-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: #0d0d11; padding: 4px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .settings-tabs, .admin-tabs { grid-template-columns: repeat(4, 1fr); }
+    .auth-tab, .settings-tab, .admin-tab {
+      background: transparent; border: none; color: var(--muted); font-family: inherit;
+      font-weight: 600; font-size: 0.74rem; padding: 9px 4px; border-radius: 9px; cursor: pointer;
+    }
+    .auth-tab.active, .settings-tab.active, .admin-tab.active {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold)); color: #0b0b0d;
+    }
+
+    .auth-form, .settings-panel, .admin-panel { display: flex; flex-direction: column; gap: 11px; }
+    .settings-panel, .admin-panel { display: none; }
+    .settings-panel.active, .admin-panel.active { display: flex; }
+
+    /* Admin Dashboard Styles */
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .kpi-card { background: #0d0d11; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+    .kpi-card strong { display: block; font-size: 1.3rem; color: var(--green); }
+    .kpi-card span { font-size: 0.72rem; color: var(--muted); }
+    .admin-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #0d0d11; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 0.82rem; }
+    .admin-row-info strong { display: block; color: var(--gold-light); }
+    .admin-row-info span { color: var(--muted); font-size: 0.75rem; word-break: break-word; }
+    .field-label { font-size: 0.78rem; color: var(--gold-light); font-weight: 600; margin-bottom: -6px; }
+    .form-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .avatar-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .avatar-preview { width: 68px; height: 68px; border-radius: 50%; object-fit: cover; border: 2px solid var(--green); background: #0d0d11; }
+    .info-box { background: #0d0d11; border: 1px solid var(--border); border-radius: 12px; padding: 13px; font-size: 0.83rem; color: var(--muted); white-space: pre-wrap; }
+    .info-box strong { color: var(--gold-light); display: block; margin-bottom: 6px; }
+
+    .alert-error { display: none; background: rgba(231,76,60,0.14); border: 1px solid rgba(231,76,60,0.5); color: #ff9c92; font-size: 0.82rem; padding: 10px 12px; border-radius: 10px; }
+    .alert-error.show { display: block; }
+    .alert-ok { display: none; background: rgba(0,255,136,0.14); border: 1px solid rgba(0,255,136,0.45); color: var(--green); font-size: 0.82rem; padding: 10px 12px; border-radius: 10px; }
+    .alert-ok.show { display: block; }
+
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(90px);
+      background: linear-gradient(135deg, var(--green), var(--gold-light)); color: #050507;
+      font-weight: 700; font-size: 0.84rem; padding: 11px 18px; border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.55); opacity: 0; pointer-events: none;
+      transition: all 0.25s ease; z-index: 999; max-width: 92vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 720px) {
+      .nav-links { display: none; }
+      .grid { grid-template-columns: 1fr; }
+      .hero { padding: 32px 0 16px; }
+      .hero-actions .btn { width: 100%; min-height: 46px; }
+      .card { padding: 16px; }
+      .kpi-grid { grid-template-columns: 1fr 1fr; }
+      .form-2col { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 420px) {
+      .logo { font-size: 1.06rem; }
+      .settings-tab, .admin-tab { font-size: 0.68rem; padding: 8px 2px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Splash -->
+  <div class="splash" id="splashScreen">
+    <div class="splash-ring-wrap">
+      <div class="splash-ring"></div>
+      <div class="splash-ring-inner"></div>
+      <div class="splash-logo">👑</div>
+    </div>
+    <div class="splash-title">YakupStore</div>
+    <div class="splash-sub">Car Parking Multiplayer Mağazası</div>
+    <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+    <button type="button" class="splash-skip" onclick="hideSplash()">Atla</button>
+  </div>
+
+  <header>
+    <div class="container nav">
+      <a href="#" class="logo">👑 YakupStore</a>
+      <div class="nav-right">
+        <nav class="nav-links">
+          <a href="#paketler">Paketler</a>
+          <a href="#arabalar">Arabalar</a>
+          <a href="#hesap">Hesap</a>
+          <a href="#sss">SSS</a>
+          <a href="#iletisim">İletişim</a>
+        </nav>
+        <div class="user-chip" id="userChip">
+          <img id="navAvatar" class="nav-avatar" src="" alt="Profil" />
+          <span id="navUserName"></span>
+          <button type="button" class="logout-btn" onclick="logoutUser()">Çıkış</button>
+        </div>
+        <button type="button" class="icon-btn" onclick="openSettings()" aria-label="Ayarlar">⚙️</button>
+        <button type="button" class="cart-trigger" onclick="toggleCart()">
+          🛒 Sepet <span class="cart-badge" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="badge"><span class="pill-dot"></span> Mağaza Aktif • Car Parking Multiplayer</div>
+      <h1>Oyunda Fark Yarat: <span>YakupStore</span></h1>
+      <p>Coin, Para, özel tasarım araçlar ve hazır/özel CPM hesapları. İstediğini seç, sepete ekle ve tek tıkla TikTok DM üzerinden siparişini ilet!</p>
+      <div class="hero-actions">
+        <a href="#paketler" class="btn btn-green">Paketleri İncele</a>
+        <a href="#hesap" class="btn btn-outline">Hesapları Gör</a>
+      </div>
+
+      <div class="trust-bar">
+        <div class="trust-item"><strong>⚡ Hızlı Teslimat</strong><span>Sipariş sonrası hızlı işlem</span></div>
+        <div class="trust-item"><strong>🔑 Hesap Bilgisi Gerekir</strong><span>Coin &amp; Para için e-posta ve şifre</span></div>
+        <div class="trust-item"><strong>💬 Doğrudan Destek</strong><span>Resmi TikTok DM üzerinden</span></div>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" id="searchInput" class="search-input" placeholder="🔍 Ürün ara... (ör: coin, para, anime, chrome)" oninput="applyFilters()" />
+        <div class="filter-chips">
+          <button type="button" class="filter-chip active" data-cat="all" onclick="setCategory('all', this)">Tümü</button>
+          <button type="button" class="filter-chip" data-cat="paketler" onclick="setCategory('paketler', this)">Coin &amp; Para</button>
+          <button type="button" class="filter-chip" data-cat="arabalar" onclick="setCategory('arabalar', this)">Arabalar</button>
+          <button type="button" class="filter-chip" data-cat="hesap" onclick="setCategory('hesap', this)">Hesaplar</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="no-results" id="noResults">Aramana uygun ürün bulunamadı.</div>
+
+    <section id="paketler" data-section="paketler">
+      <div class="section-title">
+        <h2>Coin &amp; Para Paketleri</h2>
+        <p>Hazır dilimleri seçebilir veya kendi miktarını yazarak tahmini tutarı anında görebilirsin.</p>
+      </div>
+      <div class="grid">
+        <article class="card product-card" data-category="paketler" data-search="coin paketi 500000 cpm">
+          <div class="card-header">
+            <h3 class="card-title">Coin Paketi</h3>
+            <span class="pill pill-stock"><span class="pill-dot"></span> STOKTA</span>
+          </div>
+          <p class="card-desc">Car Parking Multiplayer hesabına 1 – 500.000 arası istediğin miktarda Coin yükleme.</p>
+          <div class="cred-note">⚠️ Coin yüklemesi için oyun hesabı e-postası ve şifresi gerekmektedir.</div>
+          <div class="amount-display">
+            <strong id="coinDisplay">50.000 Coin</strong>
+            <span class="price-tag" id="coinPrice">Tahmini: 25 TL</span>
+          </div>
+          <div class="quick-presets">
+            <button type="button" class="preset-btn" onclick="syncCoin(10000)">10K</button>
+            <button type="button" class="preset-btn" onclick="syncCoin(50000)">50K</button>
+            <button type="button" class="preset-btn" onclick="syncCoin(200000)">200K</button>
+            <button type="button" class="preset-btn" onclick="syncCoin(500000)">500K</button>
+          </div>
+          <input type="range" id="coinRange" min="1" max="500000" value="50000" />
+          <input type="number" id="coinInput" min="1" max="500000" value="50000" aria-label="Coin miktarı" />
+          <button type="button" class="btn btn-gold" onclick="addCoinToCart()">🛒 Sepete Ekle</button>
+        </article>
+
+        <article class="card product-card" data-category="paketler" data-search="para paketi nakit 5000000 cpm">
+          <div class="card-header">
+            <h3 class="card-title">Para Paketi</h3>
+            <span class="pill pill-stock"><span class="pill-dot"></span> STOKTA</span>
+          </div>
+          <p class="card-desc">Oyun içi nakit ihtiyacın için 1 – 5.000.000 arası özel seçim.</p>
+          <div class="cred-note">⚠️ Para yüklemesi için oyun hesabı e-postası ve şifresi gerekmektedir.</div>
+          <div class="amount-display">
+            <strong id="moneyDisplay">1.000.000 Para</strong>
+            <span class="price-tag" id="moneyPrice">Tahmini: 20 TL</span>
+          </div>
+          <div class="quick-presets">
+            <button type="button" class="preset-btn" onclick="syncMoney(250000)">250K</button>
+            <button type="button" class="preset-btn" onclick="syncMoney(1000000)">1M</button>
+            <button type="button" class="preset-btn" onclick="syncMoney(2500000)">2.5M</button>
+            <button type="button" class="preset-btn" onclick="syncMoney(5000000)">5M</button>
+          </div>
+          <input type="range" id="moneyRange" min="1" max="5000000" value="1000000" />
+          <input type="number" id="moneyInput" min="1" max="5000000" value="1000000" aria-label="Para miktarı" />
+          <button type="button" class="btn btn-gold" onclick="addMoneyToCart()">🛒 Sepete Ekle</button>
+        </article>
+      </div>
+    </section>
+
+    <section id="arabalar" data-section="arabalar">
+      <div class="section-title">
+        <h2>Araba Paketi</h2>
+        <p>Hesap eklendikçe belirli özel ve nadir araçlar burada listelenecektir.</p>
+      </div>
+      <div class="grid" id="carGrid"></div>
+    </section>
+
+    <section id="hesap" data-section="hesap">
+      <div class="section-title">
+        <h2>Hesaplar</h2>
+        <p>Stoktaki hazır hesabı hemen seç veya istediğin özelliklere göre özel hesap talep et.</p>
+      </div>
+      <div class="grid">
+        <article class="card account-highlight product-card" data-category="hesap" data-search="180 anime cizimli hesap hazir">
+          <div class="card-header">
+            <h3 class="card-title">180+ anime çizimli hesap 🃏👑</h3>
+            <span class="pill pill-hot" id="animeStatusBadge">🔥 SON 1 ADET</span>
+          </div>
+          <div class="car-card-img">180+ Anime Çizimli Özel Koleksiyon</div>
+          <p class="card-desc">İçinde 180'den fazla anime çizimli özel araç bulunan hazır Car Parking Multiplayer hesabı.</p>
+          <div class="account-price" id="animePriceDisplay">50 TL</div>
+          <button type="button" class="btn btn-green" id="animeBuyBtn" onclick="addAnimeAccountToCart()">🛒 Sepete Ekle (50 TL)</button>
+        </article>
+
+        <article class="card product-card" data-category="hesap" data-search="ozel hesap talebi kisiye ozel id">
+          <div class="card-header">
+            <h3 class="card-title">Özel Hesap Talebi</h3>
+            <span class="pill">● KİŞİYE ÖZEL</span>
+          </div>
+          <p class="card-desc">Nasıl bir Car Parking Multiplayer hesabı istediğini yaz, sepetine ekleyip TikTok'tan gönder.</p>
+          <input type="text" id="playerId" placeholder="Opsiyonel: Oyuncu ID / Kullanıcı Adı" />
+          <textarea id="accountRequest" placeholder="Örn: İçinde 200.000 coin, chrome araçlar ve çizimli plaka olsun..."></textarea>
+          <button type="button" class="btn btn-outline" onclick="addAccountToCart()">🛒 Talebi Sepete Ekle</button>
+        </article>
+      </div>
+    </section>
+
+    <section id="sss">
+      <div class="section-title">
+        <h2>Sıkça Sorulan Sorular</h2>
+        <p>Sipariş vermeden önce aklına takılan tüm soruların cevapları.</p>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item">
+          <button type="button" class="faq-question" onclick="toggleFaq(this)">Sipariş verdikten sonra teslimat ne kadar sürer? <span>+</span></button>
+          <div class="faq-answer">TikTok DM üzerinden mesajınız görüldüğü anda işleme alınır. Aktif saatlerde genellikle kısa süre içinde tamamlanır.</div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-question" onclick="toggleFaq(this)">Coin ve Para için hesap şifresi gerekiyor mu? <span>+</span></button>
+          <div class="faq-answer">Evet, Coin ve Para yükleme işlemleri için oyun hesabı e-postası ve şifresi gerekmektedir. Bilgilerini yalnızca resmi TikTok DM üzerinden paylaş.</div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-question" onclick="toggleFaq(this)">Siparişimi nasıl iletirim? <span>+</span></button>
+          <div class="faq-answer">Ürünlerini sepete ekleyip "TikTok ile Siparişi Gönder" butonuna bastığında sipariş metnin otomatik kopyalanır. Açılan TikTok DM'de yapıştırıp göndermen yeterlidir.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="iletisim">
+      <div class="section-title">
+        <h2>İletişim &amp; Sipariş</h2>
+        <p>Bize yalnızca resmi TikTok adresimizden ulaşabilirsin.</p>
+      </div>
+      <div class="contact-card">
+        <h3>TikTok</h3>
+        <p>@yakupstoreplace</p>
+        <a href="https://www.tiktok.com/@yakupstoreplace" target="_blank" rel="noopener noreferrer" class="btn btn-green" style="width: 100%;">TikTok Profiline Git</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">© 2026 <strong>YakupStorePlace</strong> — YakupStore Car Parking Multiplayer Mağazası</div>
+    <button type="button" class="admin-link-btn" onclick="openAdminGate()">🔒 Yönetici Paneli</button>
+  </footer>
+
+  <!-- Cart Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleCart()"></div>
+  <aside class="cart-drawer" id="cartDrawer">
+    <div class="drawer-header">
+      <h3>🛒 Sipariş Sepetin</h3>
+      <button type="button" class="remove-btn" onclick="toggleCart()" style="color: var(--text);">✕</button>
+    </div>
+    <div class="drawer-items" id="cartItems">
+      <p style="color: var(--muted); font-size: 0.9rem; text-align: center; margin-top: 24px;">Sepetin şu an boş.</p>
+    </div>
+    <div class="drawer-footer">
+      <div class="cart-total"><span>Toplam:</span><span id="cartTotal" style="color: var(--green);">0 TL</span></div>
+      <button type="button" class="btn btn-green" onclick="checkoutTikTok()">TikTok ile Siparişi Gönder</button>
+    </div>
+  </aside>
+
+  <!-- Auth Modal -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal">
+      <div class="modal-title">
+        <h2>👑 YakupStore</h2>
+        <p>Devam etmek için giriş yap veya kaydol.</p>
+      </div>
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Giriş Yap</button>
+        <button type="button" class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">Kaydol</button>
+      </div>
+      <div class="alert-error" id="authError"></div>
+      <form class="auth-form" onsubmit="handleAuthSubmit(event)">
+        <input type="text" id="authName" placeholder="Adın" required autocomplete="name" />
+        <input type="email" id="authEmail" placeholder="ornek@gmail.com" required autocomplete="email" />
+        <button type="submit" class="btn btn-gold" id="authSubmitBtn">Giriş Yap</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay" id="settingsModal" onclick="if(event.target===this)closeSettings()">
+    <div class="modal">
+      <div class="modal-top">
+        <h2>⚙️ Ayarlar</h2>
+        <button type="button" class="remove-btn" onclick="closeSettings()" style="color: var(--text);">✕</button>
+      </div>
+
+      <div class="settings-tabs">
+        <button type="button" class="settings-tab active" id="stabProfile" onclick="switchSettingsTab('profile')">Profil</button>
+        <button type="button" class="settings-tab" id="stabPrefs" onclick="switchSettingsTab('prefs')">Ses/Tit.</button>
+        <button type="button" class="settings-tab" id="stabOrders" onclick="switchSettingsTab('orders')">Sipariş</button>
+        <button type="button" class="settings-tab" id="stabLegal" onclick="switchSettingsTab('legal')">Gizlilik</button>
+      </div>
+
+      <div class="alert-error" id="settingsError"></div>
+      <div class="alert-ok" id="settingsOk"></div>
+
+      <form class="settings-panel active" id="panelProfile" onsubmit="saveProfileSettings(event)">
+        <div class="avatar-row">
+          <img id="settingsAvatarPreview" class="avatar-preview" src="" alt="Profil Önizleme" />
+          <div style="display:flex; flex-direction:column; gap:6px; flex:1; min-width:150px;">
+            <label for="avatarFileInput" class="btn btn-outline" style="padding:8px 12px; min-height:38px; font-size:0.8rem;">🖼️ Galeriden Profil Koy</label>
+            <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event)" />
+            <button type="button" class="logout-btn" style="text-align:left;" onclick="removeAvatar()">Fotoğrafı Kaldır</button>
+          </div>
+        </div>
+        <input type="text" id="editName" placeholder="Yeni Adın" required />
+        <input type="email" id="editEmail" placeholder="yeni@gmail.com" required />
+        <button type="submit" class="btn btn-gold">Profili Kaydet</button>
+      </form>
+
+      <div class="settings-panel" id="panelPrefs">
+        <div class="toggle-row">
+          <span>🔊 Ses Efektleri</span>
+          <label class="switch"><input type="checkbox" id="soundToggle" onchange="savePrefs()" /><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <span>📳 Titreşim (Mobil)</span>
+          <label class="switch"><input type="checkbox" id="vibrateToggle" onchange="savePrefs()" /><span class="slider"></span></label>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="triggerFeedback(true)">Test Et</button>
+      </div>
+
+      <div class="settings-panel" id="panelOrders">
+        <div class="info-box">
+          <strong>Son Sipariş / Sepet Bilgileri</strong>
+          <span id="lastOrderInfo">Henüz kayıtlı sipariş bilgisi yok.</span>
+        </div>
+      </div>
+
+      <div class="settings-panel" id="panelLegal">
+        <div class="info-box">
+          <strong>🔒 Güvenlik Uyarısı</strong>
+          • Coin ve Para yüklemeleri için oyun hesabı e-postası ve şifresi gerekmektedir.
+          • Siparişler ve bilgiler yalnızca resmi TikTok hesabı (@yakupstoreplace) üzerinden teyit edilir.
+          • Sahte bağlantılara veya başka hesaplardan gelen mesajlara itibar etme.
+        </div>
+        <div class="info-box">
+          <strong>📄 Gizlilik Politikası</strong>
+          • Ad, @gmail.com adresi, profil fotoğrafı, ses/titreşim tercihleri ve son sipariş özeti yalnızca cihazındaki localStorage hafızasında tutulur.
+          • Tarayıcı verilerini temizlediğinde veya Çıkış yaptığında oturum bilgileri sıfırlanır.
+        </div>
+        <button type="button" class="btn btn-outline" onclick="closeSettings(); openAdminGate();">🔒 Yönetici Panelini Aç</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Password Modal -->
+  <div class="modal-overlay" id="adminLoginModal" onclick="if(event.target===this)closeAdminGate()">
+    <div class="modal">
+      <div class="modal-top">
+        <h2>🔒 Yönetici Girişi</h2>
+        <button type="button" class="remove-btn" onclick="closeAdminGate()" style="color: var(--text);">✕</button>
+      </div>
+      <div class="alert-error" id="adminLoginError"></div>
+      <form class="auth-form" onsubmit="handleAdminLogin(event)">
+        <span class="field-label">Panel Şifresi</span>
+        <input type="password" id="adminPassInput" placeholder="Şifreyi gir..." required autocomplete="current-password" />
+        <button type="submit" class="btn btn-green">Panele Gir</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Control Panel Modal -->
+  <div class="modal-overlay" id="adminModal" onclick="if(event.target===this)closeAdminPanel()">
+    <div class="modal modal-wide">
+      <div class="modal-top">
+        <h2>🛠️ YakupStore Kontrol Paneli</h2>
+        <button type="button" class="remove-btn" onclick="closeAdminPanel()" style="color: var(--text);">✕</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button type="button" class="admin-tab active" id="atabOverview" onclick="switchAdminTab('overview')">Özet</button>
+        <button type="button" class="admin-tab" id="atabPrices" onclick="switchAdminTab('prices')">Fiyatlar</button>
+        <button type="button" class="admin-tab" id="atabCars" onclick="switchAdminTab('cars')">Arabalar</button>
+        <button type="button" class="admin-tab" id="atabUsers" onclick="switchAdminTab('users')">Kullanıcı</button>
+      </div>
+
+      <div class="alert-ok" id="adminOk"></div>
+
+      <!-- Özet -->
+      <div class="admin-panel active" id="apanelOverview">
+        <div class="kpi-grid">
+          <div class="kpi-card"><strong id="kpiUsers">0</strong><span>Kayıtlı Kullanıcı</span></div>
+          <div class="kpi-card"><strong id="kpiCars">0</strong><span>Araba Kartı</span></div>
+          <div class="kpi-card"><strong id="kpiCart">0</strong><span>Sepetteki Ürün</span></div>
+        </div>
+        <div class="info-box">
+          <strong>Son Gönderilen Sipariş Özeti</strong>
+          <span id="adminLastOrder">Henüz sipariş yok.</span>
+        </div>
+        <div class="form-2col">
+          <div>
+            <span class="field-label">Yeni Yönetici Şifresi</span>
+            <input type="password" id="newAdminPass" placeholder="Yeni şifre..." />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="button" class="btn btn-outline" style="width:100%;" onclick="changeAdminPassword()">Şifreyi Güncelle</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fiyatlar -->
+      <div class="admin-panel" id="apanelPrices">
+        <span class="field-label">Coin Birim Fiyatı (10.000 Coin = TL)</span>
+        <input type="number" id="admCoinPrice" min="1" />
+        <span class="field-label">Para Birim Fiyatı (1.000.000 Para = TL)</span>
+        <input type="number" id="admMoneyPrice" min="1" />
+        <div class="form-2col">
+          <div>
+            <span class="field-label">180+ Anime Hesap Fiyatı (TL)</span>
+            <input type="number" id="admAnimePrice" min="1" />
+          </div>
+          <div>
+            <span class="field-label">180+ Anime Stok Durumu</span>
+            <select id="admAnimeStatus">
+              <option value="🔥 SON 1 ADET">🔥 SON 1 ADET</option>
+              <option value="● STOKTA">● STOKTA</option>
+              <option value="TÜKENDİ">TÜKENDİ</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" class="btn btn-gold" onclick="saveAdminPrices()">Fiyat &amp; Stokları Kaydet</button>
+      </div>
+
+      <!-- Arabalar -->
+      <div class="admin-panel" id="apanelCars">
+        <div class="form-2col">
+          <input type="text" id="newCarTitle" placeholder="Araç adı (ör: BMW M5)" />
+          <input type="number" id="newCarPrice" min="0" placeholder="Fiyat TL (0 = Sor)" />
+        </div>
+        <div class="form-2col">
+          <select id="newCarStatus">
+            <option value="● STOKTA">● STOKTA</option>
+            <option value="● YAKINDA">● YAKINDA</option>
+            <option value="🔥 SON 1 ADET">🔥 SON 1 ADET</option>
+          </select>
+          <input type="text" id="newCarDesc" placeholder="Kısa açıklama..." />
+        </div>
+        <button type="button" class="btn btn-green" onclick="addCarFromAdmin()">+ Yeni Araba Ekle</button>
+        <div id="adminCarsList" style="display:flex; flex-direction:column; gap:8px; margin-top:4px;"></div>
+      </div>
+
+      <!-- Kullanıcılar -->
+      <div class="admin-panel" id="apanelUsers">
+        <div id="adminUsersList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const TIKTOK_URL = "https://www.tiktok.com/@yakupstoreplace";
+    const USERS_KEY = "yakupstore_users";
+    const ACTIVE_USER_KEY = "yakupstore_active_user";
+    const AVATAR_KEY = "yakupstore_profile_avatar";
+    const LAST_ORDER_KEY = "yakupstore_last_order";
+    const SOUND_KEY = "yakupstore_sound_enabled";
+    const VIBRATE_KEY = "yakupstore_vibrate_enabled";
+    const CONFIG_KEY = "yakupstore_store_config";
+    const CARS_KEY = "yakupstore_cars_list";
+    const ADMIN_PASS_KEY = "yakupstore_admin_pass";
+
+    const DEFAULT_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><rect width="96" height="96" rx="48" fill="#191920"/><circle cx="48" cy="38" r="16" fill="#d4af37"/><path d="M20 82c4-16 16-24 28-24s24 8 28 24" fill="#d4af37"/></svg>'
+    );
+
+    const DEFAULT_CONFIG = {
+      coinPricePer10k: 5,
+      moneyPricePer1m: 20,
+      animePrice: 50,
+      animeStatus: "🔥 SON 1 ADET"
+    };
+
+    const DEFAULT_CARS = [
+      { title: "Özel Tasarım Araç #1", status: "● YAKINDA", price: 0, desc: "Özel çizim ve ayarlara sahip seçkin araçlar stok geldikçe eklenecek.", search: "ozel tasarim arac 1 cizim" },
+      { title: "Chromelu Araç #2", status: "● YAKINDA", price: 0, desc: "Parlak chrome ve özel boyalı nadir CPM araçları için takipte kal.", search: "chromelu chrome arac 2 nadir" },
+      { title: "Nadir Koleksiyon #3", status: "● YAKINDA", price: 0, desc: "Belirli hesaplarla birlikte gelen sınırlı sayıdaki özel araçlar.", search: "nadir koleksiyon arac 3" }
+    ];
+
+    let cart = [];
+    let authMode = "login";
+    let activeCategory = "all";
+    let splashDone = false;
+    let toastTimer = null;
+    let audioCtx = null;
+
+    function getConfig() {
+      try { return { ...DEFAULT_CONFIG, ...JSON.parse(localStorage.getItem(CONFIG_KEY) || "{}") }; }
+      catch { return { ...DEFAULT_CONFIG }; }
+    }
+    function saveConfig(cfg) { localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg)); }
+
+    function getCars() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(CARS_KEY) || "null");
+        return Array.isArray(stored) ? stored : [...DEFAULT_CARS];
+      } catch { return [...DEFAULT_CARS]; }
+    }
+    function saveCars(list) { localStorage.setItem(CARS_KEY, JSON.stringify(list)); }
+
+    function getAdminPass() { return localStorage.getItem(ADMIN_PASS_KEY) || "yakup2026"; }
+
+    /* Splash */
+    function hideSplash() {
+      const sp = document.getElementById("splashScreen");
+      if (sp && !sp.classList.contains("hide")) sp.classList.add("hide");
+      splashDone = true;
+      updateAuthUI();
+    }
+    setTimeout(hideSplash, 3000);
+
+    /* Sound & Vibration */
+    function isSoundOn() { return localStorage.getItem(SOUND_KEY) !== "false"; }
+    function isVibrateOn() { return localStorage.getItem(VIBRATE_KEY) !== "false"; }
+    function savePrefs() {
+      localStorage.setItem(SOUND_KEY, document.getElementById("soundToggle").checked ? "true" : "false");
+      localStorage.setItem(VIBRATE_KEY, document.getElementById("vibrateToggle").checked ? "true" : "false");
+      triggerFeedback();
+    }
+    function playClickTone() {
+      if (!isSoundOn()) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(780, audioCtx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.11);
+      } catch (_) {}
+    }
+    function triggerFeedback(showMsg = false) {
+      playClickTone();
+      if (isVibrateOn() && navigator.vibrate) { try { navigator.vibrate(25); } catch (_) {} }
+      if (showMsg) showToast("Ses / Titreşim testi tamam!");
+    }
+
+    /* Search & Filter */
+    function setCategory(cat, btn) {
+      activeCategory = cat;
+      document.querySelectorAll(".filter-chip").forEach((c) => c.classList.remove("active"));
+      btn.classList.add("active");
+      triggerFeedback();
+      applyFilters();
+    }
+    function applyFilters() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const cards = document.querySelectorAll(".product-card");
+      let visibleCount = 0;
+      cards.forEach((card) => {
+        const cat = card.dataset.category;
+        const text = (card.dataset.search || "") + " " + card.textContent.toLowerCase();
+        const show = (activeCategory === "all" || cat === activeCategory) && (!q || text.includes(q));
+        card.style.display = show ? "flex" : "none";
+        if (show) visibleCount++;
+      });
+      document.querySelectorAll("section[data-section]").forEach((sec) => {
+        const hasVisible = Array.from(sec.querySelectorAll(".product-card")).some((c) => c.style.display !== "none");
+        sec.style.display = hasVisible ? "block" : "none";
+      });
+      document.getElementById("noResults").style.display = visibleCount === 0 ? "block" : "none";
+    }
+
+    /* Coin, Money & Anime Account */
+    const coinRange = document.getElementById("coinRange");
+    const coinInput = document.getElementById("coinInput");
+    const coinDisplay = document.getElementById("coinDisplay");
+    const coinPrice = document.getElementById("coinPrice");
+    const moneyRange = document.getElementById("moneyRange");
+    const moneyInput = document.getElementById("moneyInput");
+    const moneyDisplay = document.getElementById("moneyDisplay");
+    const moneyPrice = document.getElementById("moneyPrice");
+
+    function formatTR(num) { return Number(num).toLocaleString("tr-TR"); }
+    function clamp(val, min, max) { const n = parseInt(val, 10); return Number.isNaN(n) ? min : Math.min(max, Math.max(min, n)); }
+    function calcCoinPrice(amount) { return Math.max(1, Math.round((amount / 10000) * getConfig().coinPricePer10k)); }
+    function calcMoneyPrice(amount) { return Math.max(1, Math.round((amount / 1000000) * getConfig().moneyPricePer1m)); }
+
+    function syncCoin(val) {
+      const v = clamp(val, 1, 500000);
+      coinRange.value = v; coinInput.value = v;
+      coinDisplay.textContent = `${formatTR(v)} Coin`;
+      coinPrice.textContent = `Tahmini: ${calcCoinPrice(v)} TL`;
+    }
+    function syncMoney(val) {
+      const v = clamp(val, 1, 5000000);
+      moneyRange.value = v; moneyInput.value = v;
+      moneyDisplay.textContent = `${formatTR(v)} Para`;
+      moneyPrice.textContent = `Tahmini: ${calcMoneyPrice(v)} TL`;
+    }
+    coinRange.addEventListener("input", (e) => syncCoin(e.target.value));
+    coinInput.addEventListener("change", (e) => syncCoin(e.target.value));
+    moneyRange.addEventListener("input", (e) => syncMoney(e.target.value));
+    moneyInput.addEventListener("change", (e) => syncMoney(e.target.value));
+
+    function renderAnimeCard() {
+      const cfg = getConfig();
+      const badge = document.getElementById("animeStatusBadge");
+      const priceEl = document.getElementById("animePriceDisplay");
+      const btn = document.getElementById("animeBuyBtn");
+      badge.textContent = cfg.animeStatus;
+      badge.className = "pill " + (cfg.animeStatus === "TÜKENDİ" ? "pill-out" : (cfg.animeStatus === "● STOKTA" ? "pill-stock" : "pill-hot"));
+      priceEl.textContent = `${cfg.animePrice} TL`;
+      if (cfg.animeStatus === "TÜKENDİ") {
+        btn.disabled = true; btn.textContent = "Stok Tükendi"; btn.style.opacity = "0.55";
+      } else {
+        btn.disabled = false; btn.textContent = `🛒 Sepete Ekle (${cfg.animePrice} TL)`; btn.style.opacity = "1";
+      }
+    }
+
+    /* Auth */
+    function getUsers() { try { return JSON.parse(localStorage.getItem(USERS_KEY) || "[]"); } catch { return []; } }
+    function saveUsers(users) { localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
+    function getActiveUser() { try { return JSON.parse(localStorage.getItem(ACTIVE_USER_KEY) || "null"); } catch { return null; } }
+    function getAvatar() { return localStorage.getItem(AVATAR_KEY) || DEFAULT_AVATAR; }
+    function isValidGmail(email) { return /^[^\s@]+@gmail\.com$/i.test(email.trim()); }
+
+    function showAuthError(msg) { const el = document.getElementById("authError"); el.textContent = msg; el.classList.add("show"); }
+    function clearAuthError() { const el = document.getElementById("authError"); el.textContent = ""; el.classList.remove("show"); }
+    function switchAuthTab(mode) {
+      authMode = mode; clearAuthError();
+      document.getElementById("tabLogin").classList.toggle("active", mode === "login");
+      document.getElementById("tabRegister").classList.toggle("active", mode === "register");
+      document.getElementById("authSubmitBtn").textContent = mode === "login" ? "Giriş Yap" : "Kaydol";
+    }
+    function handleAuthSubmit(e) {
+      e.preventDefault(); clearAuthError();
+      const name = document.getElementById("authName").value.trim();
+      const email = document.getElementById("authEmail").value.trim().toLowerCase();
+      if (!name) return showAuthError("Lütfen adını yaz.");
+      if (!isValidGmail(email)) return showAuthError("Sadece @gmail.com uzantılı geçerli bir e-posta girebilirsin!");
+      const users = getUsers();
+      if (authMode === "register") {
+        if (users.some((u) => u.email === email)) return showAuthError("Bu @gmail.com adresi zaten kayıtlı! Giriş Yap sekmesini kullan.");
+        const newUser = { name, email };
+        users.push(newUser); saveUsers(users);
+        localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify(newUser));
+        updateAuthUI(); triggerFeedback(); showToast(`Hoş geldin, ${name}!`);
+      } else {
+        const matched = users.find((u) => u.email === email && u.name.toLowerCase() === name.toLowerCase());
+        if (!matched) return showAuthError("Bu ad ve @gmail.com ile kayıtlı hesap bulunamadı. Önce Kaydol sekmesinden kayıt ol!");
+        localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify(matched));
+        updateAuthUI(); triggerFeedback(); showToast(`Tekrar hoş geldin, ${matched.name}!`);
+      }
+    }
+    function logoutUser() { localStorage.removeItem(ACTIVE_USER_KEY); updateAuthUI(); showToast("Çıkış yapıldı."); }
+    function updateAuthUI() {
+      const user = getActiveUser();
+      const chip = document.getElementById("userChip");
+      document.getElementById("navAvatar").src = getAvatar();
+      const modal = document.getElementById("authModal");
+      if (user) {
+        document.getElementById("navUserName").textContent = user.name;
+        chip.classList.add("show"); modal.classList.remove("open");
+      } else {
+        chip.classList.remove("show"); modal.classList.toggle("open", splashDone);
+      }
+    }
+
+    /* Settings */
+    function setSettingsFeedback(type, msg) {
+      const errEl = document.getElementById("settingsError");
+      const okEl = document.getElementById("settingsOk");
+      errEl.classList.remove("show"); okEl.classList.remove("show");
+      if (!msg) return;
+      if (type === "error") { errEl.textContent = msg; errEl.classList.add("show"); }
+      else { okEl.textContent = msg; okEl.classList.add("show"); }
+    }
+    function switchSettingsTab(tab) {
+      setSettingsFeedback("", "");
+      const map = { profile: "Profile", prefs: "Prefs", orders: "Orders", legal: "Legal" };
+      Object.keys(map).forEach((k) => {
+        document.getElementById("stab" + map[k]).classList.toggle("active", k === tab);
+        document.getElementById("panel" + map[k]).classList.toggle("active", k === tab);
+      });
+      if (tab === "orders") renderLastOrder();
+      if (tab === "prefs") {
+        document.getElementById("soundToggle").checked = isSoundOn();
+        document.getElementById("vibrateToggle").checked = isVibrateOn();
+      }
+    }
+    function openSettings() {
+      const user = getActiveUser();
+      document.getElementById("editName").value = user ? user.name : "";
+      document.getElementById("editEmail").value = user ? user.email : "";
+      document.getElementById("settingsAvatarPreview").src = getAvatar();
+      switchSettingsTab("profile");
+      document.getElementById("settingsModal").classList.add("open");
+    }
+    function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
+    function handleAvatarUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        localStorage.setItem(AVATAR_KEY, reader.result);
+        document.getElementById("settingsAvatarPreview").src = reader.result;
+        document.getElementById("navAvatar").src = reader.result;
+        setSettingsFeedback("ok", "Profil fotoğrafı güncellendi."); triggerFeedback();
+      };
+      reader.readAsDataURL(file);
+    }
+    function removeAvatar() {
+      localStorage.removeItem(AVATAR_KEY);
+      document.getElementById("settingsAvatarPreview").src = DEFAULT_AVATAR;
+      document.getElementById("navAvatar").src = DEFAULT_AVATAR;
+      setSettingsFeedback("ok", "Varsayılan profile dönüldü.");
+    }
+    function saveProfileSettings(e) {
+      e.preventDefault(); setSettingsFeedback("", "");
+      const newName = document.getElementById("editName").value.trim();
+      const newEmail = document.getElementById("editEmail").value.trim().toLowerCase();
+      if (!newName) return setSettingsFeedback("error", "İsim boş bırakılamaz.");
+      if (!isValidGmail(newEmail)) return setSettingsFeedback("error", "E-posta yalnızca @gmail.com olmalıdır.");
+      const active = getActiveUser();
+      const users = getUsers();
+      if (active) {
+        if (users.some((u) => u.email === newEmail && u.email !== active.email)) return setSettingsFeedback("error", "Bu @gmail.com başka kullanıcıda kayıtlı.");
+        const updated = users.map((u) => u.email === active.email ? { name: newName, email: newEmail } : u);
+        if (!updated.some((u) => u.email === newEmail)) updated.push({ name: newName, email: newEmail });
+        saveUsers(updated);
+      }
+      localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify({ name: newName, email: newEmail }));
+      updateAuthUI(); setSettingsFeedback("ok", "Profil bilgileri güncellendi."); triggerFeedback(); showToast("Profil kaydedildi!");
+    }
+    function renderLastOrder() {
+      const el = document.getElementById("lastOrderInfo");
+      const last = localStorage.getItem(LAST_ORDER_KEY);
+      const user = getActiveUser();
+      const header = user ? `Kullanıcı: ${user.name} (${user.email})\n\n` : "";
+      el.textContent = last ? header + last : header + "Henüz gönderilmiş bir sipariş özeti yok.";
+    }
+
+    /* Admin Panel Logic */
+    function openAdminGate() {
+      document.getElementById("adminLoginError").classList.remove("show");
+      document.getElementById("adminPassInput").value = "";
+      document.getElementById("adminLoginModal").classList.add("open");
+    }
+    function closeAdminGate() { document.getElementById("adminLoginModal").classList.remove("open"); }
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const val = document.getElementById("adminPassInput").value;
+      if (val !== getAdminPass()) {
+        const err = document.getElementById("adminLoginError");
+        err.textContent = "Şifre hatalı!"; err.classList.add("show");
+        return;
+      }
+      closeAdminGate();
+      openAdminPanel();
+    }
+    function openAdminPanel() {
+      document.getElementById("adminOk").classList.remove("show");
+      switchAdminTab("overview");
+      renderAdminData();
+      document.getElementById("adminModal").classList.add("open");
+    }
+    function closeAdminPanel() { document.getElementById("adminModal").classList.remove("open"); }
+    function showAdminOk(msg) {
+      const el = document.getElementById("adminOk");
+      el.textContent = msg; el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2600);
+    }
+    function switchAdminTab(tab) {
+      const map = { overview: "Overview", prices: "Prices", cars: "Cars", users: "Users" };
+      Object.keys(map).forEach((k) => {
+        document.getElementById("atab" + map[k]).classList.toggle("active", k === tab);
+        document.getElementById("apanel" + map[k]).classList.toggle("active", k === tab);
+      });
+      renderAdminData();
+    }
+    function renderAdminData() {
+      const users = getUsers();
+      const cars = getCars();
+      const cfg = getConfig();
+      document.getElementById("kpiUsers").textContent = users.length;
+      document.getElementById("kpiCars").textContent = cars.length;
+      document.getElementById("kpiCart").textContent = cart.length;
+      document.getElementById("adminLastOrder").textContent = localStorage.getItem(LAST_ORDER_KEY) || "Henüz gönderilmiş sipariş yok.";
+
+      document.getElementById("admCoinPrice").value = cfg.coinPricePer10k;
+      document.getElementById("admMoneyPrice").value = cfg.moneyPricePer1m;
+      document.getElementById("admAnimePrice").value = cfg.animePrice;
+      document.getElementById("admAnimeStatus").value = cfg.animeStatus;
+
+      const carsList = document.getElementById("adminCarsList");
+      carsList.innerHTML = cars.length === 0
+        ? `<p style="color:var(--muted); font-size:0.82rem;">Henüz araba eklenmemiş.</p>`
+        : cars.map((c, i) => `
+          <div class="admin-row">
+            <div class="admin-row-info">
+              <strong>${c.title}</strong>
+              <span>${c.status} • ${c.price > 0 ? c.price + " TL" : "Fiyat Sor"}</span>
+            </div>
+            <button type="button" class="btn btn-danger" style="padding:6px 10px; min-height:36px; font-size:0.78rem;" onclick="deleteCarFromAdmin(${i})">Sil</button>
+          </div>
+        `).join("");
+
+      const usersList = document.getElementById("adminUsersList");
+      usersList.innerHTML = users.length === 0
+        ? `<p style="color:var(--muted); font-size:0.82rem;">Henüz kayıtlı kullanıcı yok.</p>`
+        : users.map((u, i) => `
+          <div class="admin-row">
+            <div class="admin-row-info">
+              <strong>${u.name}</strong>
+              <span>${u.email}</span>
+            </div>
+            <button type="button" class="btn btn-danger" style="padding:6px 10px; min-height:36px; font-size:0.78rem;" onclick="deleteUserFromAdmin(${i})">Sil</button>
+          </div>
+        `).join("");
+    }
+    function saveAdminPrices() {
+      const cfg = {
+        coinPricePer10k: Math.max(1, parseInt(document.getElementById("admCoinPrice").value, 10) || 5),
+        moneyPricePer1m: Math.max(1, parseInt(document.getElementById("admMoneyPrice").value, 10) || 20),
+        animePrice: Math.max(1, parseInt(document.getElementById("admAnimePrice").value, 10) || 50),
+        animeStatus: document.getElementById("admAnimeStatus").value
+      };
+      saveConfig(cfg);
+      syncCoin(coinInput.value);
+      syncMoney(moneyInput.value);
+      renderAnimeCard();
+      triggerFeedback();
+      showAdminOk("Fiyat ve stoklar kaydedildi, ana sayfaya yansıtıldı!");
+    }
+    function addCarFromAdmin() {
+      const title = document.getElementById("newCarTitle").value.trim();
+      const price = Math.max(0, parseInt(document.getElementById("newCarPrice").value, 10) || 0);
+      const status = document.getElementById("newCarStatus").value;
+      const desc = document.getElementById("newCarDesc").value.trim() || "Özel Car Parking Multiplayer aracı.";
+      if (!title) return showToast("Lütfen araç adını yaz!");
+      const cars = getCars();
+      cars.unshift({ title, price, status, desc, search: title.toLowerCase() + " " + desc.toLowerCase() });
+      saveCars(cars);
+      renderCars();
+      renderAdminData();
+      document.getElementById("newCarTitle").value = "";
+      document.getElementById("newCarPrice").value = "";
+      document.getElementById("newCarDesc").value = "";
+      triggerFeedback();
+      showAdminOk("Yeni araba eklendi!");
+    }
+    function deleteCarFromAdmin(i) {
+      const cars = getCars();
+      cars.splice(i, 1);
+      saveCars(cars);
+      renderCars();
+      renderAdminData();
+      showAdminOk("Araba silindi.");
+    }
+    function deleteUserFromAdmin(i) {
+      const users = getUsers();
+      const removed = users.splice(i, 1)[0];
+      saveUsers(users);
+      const active = getActiveUser();
+      if (active && removed && active.email === removed.email) {
+        localStorage.removeItem(ACTIVE_USER_KEY);
+        updateAuthUI();
+      }
+      renderAdminData();
+      showAdminOk("Kullanıcı silindi.");
+    }
+    function changeAdminPassword() {
+      const np = document.getElementById("newAdminPass").value.trim();
+      if (np.length < 4) return showToast("Şifre en az 4 karakter olmalı!");
+      localStorage.setItem(ADMIN_PASS_KEY, np);
+      document.getElementById("newAdminPass").value = "";
+      showAdminOk("Yönetici şifresi güncellendi!");
+    }
+
+    /* Cars & Cart */
+    function renderCars() {
+      const cars = getCars();
+      const grid = document.getElementById("carGrid");
+      grid.innerHTML = cars.map((car, i) => `
+        <article class="card product-card" data-category="arabalar" data-search="${car.search}">
+          <div class="card-header">
+            <h3 class="card-title">${car.title}</h3>
+            <span class="pill ${car.status.includes("STOKTA") ? "pill-stock" : ""}">${car.status}</span>
+          </div>
+          <div class="car-card-img">${car.price > 0 ? car.price + " TL" : "Stok Eklendiğinde Görünecek"}</div>
+          <p class="card-desc">${car.desc}</p>
+          <button type="button" class="btn ${car.price > 0 ? "btn-gold" : "btn-outline"}
